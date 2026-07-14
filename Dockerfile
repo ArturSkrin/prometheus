@@ -1,15 +1,11 @@
-FROM ubuntu as builder
-
+FROM golang as builder
 WORKDIR /src
-RUN apt-get update&&apt-get install git nasm build-essential -y
-RUN git clone https://github.com/den-vasyliev/asmhttpd.git&&cd asmhttpd && make
+COPY src .
+RUN CG0_ENABLED=0 go build -o app
 
 FROM scratch
-WORKDIR /html
 ADD ./html /html
-COPY --from=builder /src/asmhttpd/asmhttpd /
-ENTRYPOINT ["/asmhttpd", "/html"]
+COPY --from=builder /src/app .
+ENTRYPOINT ["/app"]
 EXPOSE 8080
-
-
 
